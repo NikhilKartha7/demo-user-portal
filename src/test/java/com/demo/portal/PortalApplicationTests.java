@@ -102,6 +102,17 @@ class PortalApplicationTests {
                 .andExpect(content().string(Matchers.not(Matchers.containsString("<b>eve</b>"))));
     }
 
+    /** v1.0.0 is deliberately vulnerable: the password fields show what is typed. v1.1.0 flips this to masked. */
+    @Test
+    void v1_0_0_passwordFieldsAreNotMasked() throws Exception {
+        for (String page : new String[] {"/index.html", "/register.html"}) {
+            mvc.perform(get(page))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(Matchers.containsString("name=\"password\" type=\"text\"")))
+                    .andExpect(content().string(Matchers.not(Matchers.containsString("type=\"password\""))));
+        }
+    }
+
     /**
      * v1.0.0 is deliberately vulnerable: passwords are stored and shown in plain text. v1.1.0 flips this test to
      * assert that no plain-text password is stored or shown.

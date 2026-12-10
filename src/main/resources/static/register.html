@@ -29,7 +29,8 @@
                 </div>
                 <div class="field">
                     <label for="password">Password</label>
-                    <input id="password" name="password" type="password" required maxlength="50" autocomplete="new-password">
+                    <!-- DELIBERATELY INSECURE (v1.0.0): the password is shown as it is typed -->
+                    <input id="password" name="password" type="text" required maxlength="50" autocomplete="off" spellcheck="false">
                 </div>
                 <button>Create account</button>
             </form>
