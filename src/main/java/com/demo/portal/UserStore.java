@@ -1,7 +1,6 @@
 package com.demo.portal;
 
 import java.sql.Timestamp;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DuplicateKeyException;
@@ -42,10 +41,6 @@ public class UserStore {
         return jdbc.query("SELECT * FROM users WHERE username = ?", (rs, i) -> map(rs), username).stream()
                 .filter(u -> u.password().equals(password)) // plain-text comparison, on purpose
                 .findFirst();
-    }
-
-    public List<User> all() {
-        return jdbc.query("SELECT * FROM users ORDER BY id", (rs, i) -> map(rs));
     }
 
     private static User map(java.sql.ResultSet rs) throws java.sql.SQLException {

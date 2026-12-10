@@ -9,13 +9,11 @@ EXPECTED_SOURCE="$3"
 NAME="demo-user-portal-smoke"
 VOLUME="portal-smoke-data-$$"
 BASE="http://127.0.0.1:8090"
-JAR_COOKIES="$(mktemp)"
 
 cleanup() {
     docker logs "$NAME" > smoke-container.log 2>&1 || true
     docker rm -f "$NAME" > /dev/null 2>&1 || true
     docker volume rm "$VOLUME" > /dev/null 2>&1 || true
-    rm -f "$JAR_COOKIES"
 }
 trap cleanup EXIT
 
@@ -48,11 +46,12 @@ echo "ok   runs as '$user'"
 code="$(curl -sS -m 5 -o /dev/null -w '%{http_code}' -X POST "$BASE/register" \
     -d username=smoke_user -d password=smoke-pass-1)"
 [ "$code" = "201" ] || fail "register returned HTTP $code"
-code="$(curl -sS -m 5 -o /dev/null -w '%{http_code}' -c "$JAR_COOKIES" -X POST "$BASE/login" \
+curl -fsS -m 5 -X POST "$BASE/login" -d username=smoke_user -d password=smoke-pass-1 \
+    | grep -q 'Signed in as smoke_user' || fail "the new user cannot sign in"
+code="$(curl -sS -m 5 -o /dev/null -w '%{http_code}' -X POST "$BASE/login" \
     -d username=admin -d password=demo-admin-2026)"
-[ "$code" = "302" ] || fail "admin login returned HTTP $code"
-curl -fsS -m 5 -b "$JAR_COOKIES" "$BASE/admin" | grep -q 'smoke_user' || fail "admin page does not list the new user"
-echo "ok   register -> admin round trip"
+[ "$code" = "200" ] || fail "demo account sign-in returned HTTP $code"
+echo "ok   register -> sign-in round trip"
 
 docker exec "$NAME" sh -c 'ls /data | grep -q "^portal"' || fail "database is not in /data"
 echo "ok   database is in /data"

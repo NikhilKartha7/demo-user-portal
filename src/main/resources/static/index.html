@@ -11,8 +11,8 @@
     <aside class="auth-side">
         <div class="brand"><span class="mark" aria-hidden="true">UP</span>User Portal</div>
         <div class="pitch">
-            <h1>Every account, in one place.</h1>
-            <p>Sign in to manage the people who use your service.</p>
+            <h1>Good to see you again.</h1>
+            <p>Sign in to pick up where you left off.</p>
         </div>
         <div class="foot"><span class="pill version" data-version>v…</span>Demo app · use made-up details only</div>
     </aside>
@@ -61,7 +61,6 @@
     form.addEventListener('submit', e => {
         e.preventDefault();
         submit(form, async res => {
-            if (res.type === 'opaqueredirect') { location.href = '/admin'; return; } // the admin
             if (!res.ok) { showAlert(alertBox, 'err', await messageOf(res)); form.password.value = ''; return; }
             const name = form.username.value.trim();
             document.getElementById('welcome-avatar').textContent = name.slice(0, 2).toUpperCase();

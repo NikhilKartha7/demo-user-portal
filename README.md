@@ -4,9 +4,9 @@ A tiny user portal used as a demo target for VM Patcher.
 
 > **Deliberately vulnerable. Not for real use.** See [SECURITY.md](SECURITY.md). Use made-up data only.
 
-Users register with a username and password. An admin signs in and sees a table of all registered users.
+Users register with a username and password, then sign in.
 
-## Demo admin account
+## Demo account
 
 Created on first start:
 
@@ -26,7 +26,7 @@ curl -fsS http://127.0.0.1:8090/health    # {"status":"ok"}
 curl -fsS http://127.0.0.1:8090/version   # {"version":"1.0.0"}
 ```
 
-Then open http://127.0.0.1:8090/ to register, and sign in as the admin to see http://127.0.0.1:8090/admin.
+Then open http://127.0.0.1:8090/ to sign in, or http://127.0.0.1:8090/register to create an account.
 
 - Listens on `127.0.0.1:8090` (override with `SERVER_ADDRESS` / `SERVER_PORT`).
 - Runs as a non-root user; all data is in `/data` (mount a named volume there).
@@ -35,10 +35,10 @@ Then open http://127.0.0.1:8090/ to register, and sign in as the admin to see ht
 
 | Method | Path | What |
 |---|---|---|
-| GET | `/` | Register and sign-in forms |
+| GET | `/` | Sign-in page |
+| GET | `/register` | Register page |
 | POST | `/register` | `username`, `password` (form fields) |
-| POST | `/login` | `username`, `password`; the admin is redirected to `/admin` |
-| GET | `/admin` | Table of registered users (admin only) |
+| POST | `/login` | `username`, `password` |
 | POST | `/logout` | Sign out |
 | GET | `/health` | `{"status":"ok"}` |
 | GET | `/version` | `{"version":"<x.y.z>"}` |
