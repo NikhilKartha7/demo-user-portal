@@ -1,13 +1,98 @@
-/* Big and plain: this is shown on a projector in a demo. */
-:root { color-scheme: light; }
-body { background: #fff; font-family: system-ui, sans-serif; font-size: 20px; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #111; }
-h1 { font-size: 2rem; }
-.warn { background: #fff4e5; border-left: 6px solid #e67e00; padding: .75rem 1rem; }
-form { display: grid; gap: .4rem; max-width: 420px; margin-bottom: 1rem; }
-input, button { font-size: 1.1rem; padding: .5rem; }
-button { cursor: pointer; }
-table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-th, td { border: 1px solid #999; padding: .6rem .8rem; text-align: left; }
-th { background: #eee; }
-td.pw { font-family: ui-monospace, Consolas, monospace; font-size: 1.2rem; word-break: break-all; }
-.msg { font-size: 1.3rem; }
+/* Self-contained (no web fonts or CDNs: the demo VM may have no internet). Large and high-contrast for a projector. */
+:root {
+    color-scheme: light;
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #5b6478;
+    --line: #e2e6ee;
+    --brand: #4338ca;
+    --brand-ink: #ffffff;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+    --ok: #067647;
+    --ok-bg: #ecfdf3;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .06);
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 18px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* top bar */
+.topbar { background: var(--ink); color: #fff; }
+.topbar .inner { max-width: 1120px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.logo { width: 40px; height: 40px; border-radius: 10px; background: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; }
+.topbar h1 { font-size: 1.35rem; margin: 0; font-weight: 650; }
+.topbar .spacer { flex: 1; }
+.badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.badge.version { background: rgba(255, 255, 255, .14); color: #fff; font-family: ui-monospace, Consolas, monospace; }
+.badge.danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecdca; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #abefc6; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+.notice { background: #fffaeb; border: 1px solid #fedf89; color: #7a2e0e; border-radius: var(--radius); padding: .8rem 1.1rem; margin-bottom: 1.5rem; font-size: .95rem; }
+
+/* cards and forms */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.6rem; }
+.card h2 { margin: 0 0 .25rem; font-size: 1.3rem; }
+.card p.sub { margin: 0 0 1.2rem; color: var(--muted); font-size: .95rem; }
+form { display: grid; gap: .9rem; }
+label { display: grid; gap: .3rem; font-weight: 600; font-size: .95rem; }
+input {
+    font: inherit; padding: .7rem .9rem; border: 1px solid #cfd5e1; border-radius: 10px; background: #fff; color: var(--ink);
+}
+input:focus { outline: 3px solid rgba(67, 56, 202, .25); border-color: var(--brand); }
+button, .button {
+    font: inherit; font-weight: 600; padding: .75rem 1rem; border-radius: 10px; border: 0; cursor: pointer;
+    background: var(--brand); color: var(--brand-ink); text-decoration: none; text-align: center; display: inline-block;
+}
+button.secondary, .button.secondary { background: #fff; color: var(--ink); border: 1px solid #cfd5e1; }
+button:hover, .button:hover { filter: brightness(1.08); }
+button:focus-visible, .button:focus-visible { outline: 3px solid rgba(67, 56, 202, .4); outline-offset: 2px; }
+
+.toast { margin-top: .9rem; padding: .7rem .9rem; border-radius: 10px; font-weight: 600; font-size: .95rem; }
+.toast.ok { background: var(--ok-bg); color: var(--ok); }
+.toast.err { background: var(--danger-bg); color: var(--danger); }
+.hint { color: var(--muted); font-size: .9rem; margin: .9rem 0 0; }
+code { font-family: ui-monospace, Consolas, monospace; background: #eef0f6; padding: .05rem .35rem; border-radius: 6px; }
+
+/* admin dashboard */
+.page-head { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.page-head h2 { margin: 0; font-size: 1.8rem; }
+.page-head .spacer { flex: 1; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem 1.3rem; }
+.stat .label { color: var(--muted); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.stat .value { font-size: 1.9rem; font-weight: 700; margin-top: .2rem; }
+.stat .value.small { font-size: 1.2rem; }
+.stat.alert { border-color: #fecdca; background: var(--danger-bg); }
+.stat.alert .value { color: var(--danger); }
+.stat.good { border-color: #abefc6; background: var(--ok-bg); }
+.stat.good .value { color: var(--ok); }
+
+.table-card { padding: 0; overflow: hidden; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: .9rem 1.2rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+thead th { background: #f8f9fc; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+th .badge { margin-left: .5rem; text-transform: none; letter-spacing: 0; vertical-align: middle; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #fafbff; }
+.user { display: flex; align-items: center; gap: .75rem; font-weight: 600; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .95rem; flex: none; }
+.role { font-size: .75rem; padding: .1rem .5rem; border-radius: 999px; background: #eef0ff; color: var(--brand); font-weight: 700; }
+td.muted { color: var(--muted); font-size: .95rem; white-space: nowrap; }
+td.id { color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+.pw { font-family: ui-monospace, Consolas, monospace; font-size: 1.15rem; word-break: break-all; }
+.pw.plain { color: var(--danger); font-weight: 700; }
+.pw.hashed { color: var(--muted); font-size: .95rem; }
+.empty { padding: 2rem; text-align: center; color: var(--muted); }
+
+/* message pages (no-JS fallback) */
+.center { max-width: 520px; margin: 4rem auto; text-align: center; }
+.center .card { padding: 2rem; }
+.center .msg { font-size: 1.2rem; margin: 0 0 1.4rem; }

@@ -2,34 +2,74 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>demo-user-portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Portal</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<h1>demo-user-portal</h1>
-<p class="warn">Demo app for VM Patcher. Deliberately insecure: use made-up names and passwords only.</p>
+<header class="topbar">
+    <div class="inner">
+        <div class="logo" aria-hidden="true">UP</div>
+        <h1>User Portal</h1>
+        <span class="spacer"></span>
+        <span class="badge version" id="version">v…</span>
+    </div>
+</header>
 
-<section>
-    <h2>Register</h2>
-    <form method="post" action="/register">
-        <label for="reg-user">Username</label>
-        <input id="reg-user" name="username" required maxlength="50" autocomplete="off">
-        <label for="reg-pass">Password</label>
-        <input id="reg-pass" name="password" type="password" required maxlength="50" autocomplete="new-password">
-        <button>Register</button>
-    </form>
-</section>
+<main>
+    <p class="notice"><strong>Demo app.</strong> Deliberately insecure: use made-up names and passwords only.</p>
 
-<section>
-    <h2>Sign in</h2>
-    <form method="post" action="/login">
-        <label for="login-user">Username</label>
-        <input id="login-user" name="username" required maxlength="50">
-        <label for="login-pass">Password</label>
-        <input id="login-pass" name="password" type="password" required maxlength="50" autocomplete="current-password">
-        <button>Sign in</button>
-    </form>
-    <p>The admin is taken to the <a href="/admin">admin dashboard</a>.</p>
-</section>
+    <div class="grid">
+        <section class="card">
+            <h2>Create an account</h2>
+            <p class="sub">Pick a username and a password.</p>
+            <form method="post" action="/register" data-kind="register">
+                <label>Username
+                    <input name="username" required maxlength="50" autocomplete="off">
+                </label>
+                <label>Password
+                    <input name="password" type="password" required maxlength="50" autocomplete="new-password">
+                </label>
+                <button>Register</button>
+                <div class="toast" role="status" hidden></div>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Sign in</h2>
+            <p class="sub">The admin is taken to the dashboard.</p>
+            <form method="post" action="/login" data-kind="login">
+                <label>Username
+                    <input name="username" required maxlength="50" autocomplete="username">
+                </label>
+                <label>Password
+                    <input name="password" type="password" required maxlength="50" autocomplete="current-password">
+                </label>
+                <button>Sign in</button>
+                <div class="toast" role="status" hidden></div>
+            </form>
+            <p class="hint">Admin dashboard: <a href="/admin">/admin</a></p>
+        </section>
+    </div>
+</main>
+
+<script>
+    fetch('/version').then(r => r.json()).then(v => { document.getElementById('version').textContent = 'v' + v.version; });
+
+    // Submit without leaving the page; the forms still work without JavaScript.
+    for (const form of document.querySelectorAll('form[data-kind]')) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const toast = form.querySelector('.toast');
+            const res = await fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)), redirect: 'manual' });
+            if (res.type === 'opaqueredirect') { location.href = '/admin'; return; }
+            const text = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('.msg')?.textContent ?? '';
+            toast.textContent = text || ('Error ' + res.status);
+            toast.className = 'toast ' + (res.ok ? 'ok' : 'err');
+            toast.hidden = false;
+            if (res.ok) form.reset();
+        });
+    }
+</script>
 </body>
 </html>
