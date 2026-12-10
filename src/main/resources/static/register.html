@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create an account · User Portal</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="auth">
+    <aside class="auth-side">
+        <div class="brand"><span class="mark" aria-hidden="true">UP</span>User Portal</div>
+        <div class="pitch">
+            <h1>Get started in seconds.</h1>
+            <p>Pick a username and a password. That's all it takes.</p>
+        </div>
+        <div class="foot"><span class="pill version" data-version>v…</span>Demo app · use made-up details only</div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-box">
+            <h2>Create an account</h2>
+            <p class="lead">It only takes a moment.</p>
+            <div id="alert" role="status" hidden></div>
+            <form method="post" action="/register">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" required maxlength="50" autocomplete="off" autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required maxlength="50" autocomplete="new-password">
+                </div>
+                <button>Create account</button>
+            </form>
+            <p class="switch">Already have an account? <a href="/">Sign in</a></p>
+        </div>
+    </main>
+</div>
+
+<script src="/app.js"></script>
+<script>
+    const form = document.querySelector('form');
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        submit(form, async res => {
+            if (res.status === 201) {
+                location.href = '/?registered=' + encodeURIComponent(form.username.value.trim());
+                return;
+            }
+            showAlert(document.getElementById('alert'), 'err', await messageOf(res));
+        });
+    });
+</script>
+</body>
+</html>

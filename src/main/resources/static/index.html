@@ -3,73 +3,72 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>User Portal</title>
+    <title>Sign in · User Portal</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="topbar">
-    <div class="inner">
-        <div class="logo" aria-hidden="true">UP</div>
-        <h1>User Portal</h1>
-        <span class="spacer"></span>
-        <span class="badge version" id="version">v…</span>
-    </div>
-</header>
+<div class="auth">
+    <aside class="auth-side">
+        <div class="brand"><span class="mark" aria-hidden="true">UP</span>User Portal</div>
+        <div class="pitch">
+            <h1>Every account, in one place.</h1>
+            <p>Sign in to manage the people who use your service.</p>
+        </div>
+        <div class="foot"><span class="pill version" data-version>v…</span>Demo app · use made-up details only</div>
+    </aside>
 
-<main>
-    <p class="notice"><strong>Demo app.</strong> Deliberately insecure: use made-up names and passwords only.</p>
-
-    <div class="grid">
-        <section class="card">
-            <h2>Create an account</h2>
-            <p class="sub">Pick a username and a password.</p>
-            <form method="post" action="/register" data-kind="register">
-                <label>Username
-                    <input name="username" required maxlength="50" autocomplete="off">
-                </label>
-                <label>Password
-                    <input name="password" type="password" required maxlength="50" autocomplete="new-password">
-                </label>
-                <button>Register</button>
-                <div class="toast" role="status" hidden></div>
-            </form>
-        </section>
-
-        <section class="card">
-            <h2>Sign in</h2>
-            <p class="sub">The admin is taken to the dashboard.</p>
-            <form method="post" action="/login" data-kind="login">
-                <label>Username
-                    <input name="username" required maxlength="50" autocomplete="username">
-                </label>
-                <label>Password
-                    <input name="password" type="password" required maxlength="50" autocomplete="current-password">
-                </label>
+    <main class="auth-main">
+        <div class="auth-box" id="signin">
+            <h2>Welcome back</h2>
+            <p class="lead">Sign in to your account.</p>
+            <div id="alert" role="status" hidden></div>
+            <form method="post" action="/login">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" required maxlength="50" autocomplete="username" autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required maxlength="50" autocomplete="current-password">
+                </div>
                 <button>Sign in</button>
-                <div class="toast" role="status" hidden></div>
             </form>
-            <p class="hint">Admin dashboard: <a href="/admin">/admin</a></p>
-        </section>
-    </div>
-</main>
+            <p class="switch">New here? <a href="/register">Create an account</a></p>
+        </div>
 
+        <div class="auth-box welcome" id="welcome" hidden>
+            <div class="avatar" id="welcome-avatar" style="background: var(--accent)"></div>
+            <h2 id="welcome-title"></h2>
+            <p class="lead">You're signed in.</p>
+            <form method="post" action="/logout"><button class="ghost">Sign out</button></form>
+        </div>
+    </main>
+</div>
+
+<script src="/app.js"></script>
 <script>
-    fetch('/version').then(r => r.json()).then(v => { document.getElementById('version').textContent = 'v' + v.version; });
+    const form = document.querySelector('#signin form');
+    const alertBox = document.getElementById('alert');
 
-    // Submit without leaving the page; the forms still work without JavaScript.
-    for (const form of document.querySelectorAll('form[data-kind]')) {
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const toast = form.querySelector('.toast');
-            const res = await fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)), redirect: 'manual' });
-            if (res.type === 'opaqueredirect') { location.href = '/admin'; return; }
-            const text = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('.msg')?.textContent ?? '';
-            toast.textContent = text || ('Error ' + res.status);
-            toast.className = 'toast ' + (res.ok ? 'ok' : 'err');
-            toast.hidden = false;
-            if (res.ok) form.reset();
-        });
+    const registered = new URLSearchParams(location.search).get('registered');
+    if (registered) {
+        showAlert(alertBox, 'ok', 'Account created. Sign in to continue.');
+        form.username.value = registered;
+        form.password.focus();
     }
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        submit(form, async res => {
+            if (res.type === 'opaqueredirect') { location.href = '/admin'; return; } // the admin
+            if (!res.ok) { showAlert(alertBox, 'err', await messageOf(res)); form.password.value = ''; return; }
+            const name = form.username.value.trim();
+            document.getElementById('welcome-avatar').textContent = name.slice(0, 2).toUpperCase();
+            document.getElementById('welcome-title').textContent = 'Hello, ' + name;
+            document.getElementById('signin').hidden = true;
+            document.getElementById('welcome').hidden = false;
+        });
+    });
 </script>
 </body>
 </html>

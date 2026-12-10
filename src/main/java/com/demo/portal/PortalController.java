@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.util.HtmlUtils;
 
 @RestController
@@ -27,10 +28,10 @@ public class PortalController {
     private static final String[] AVATAR_COLOURS = {"#4338ca", "#0e7490", "#b45309", "#be185d", "#15803d", "#7c3aed", "#c2410c"};
 
     // The password column is the point of the demo. v1.0.0 stores and shows passwords in plain text (deliberately).
-    private static final String PASSWORD_BADGE = "<span class=\"badge danger\">&#9888; Plain text</span>";
+    private static final String PASSWORD_BADGE = "<span class=\"pill danger\">&#9888; Plain text</span>";
     private static final String PASSWORD_CLASS = "pw plain";
     private static final String PASSWORD_STAT =
-            "<div class=\"stat alert\"><div class=\"label\">Password storage</div><div class=\"value small\">&#9888; Plain text</div></div>";
+            "<div class=\"stat alert-stat\"><div class=\"label\">Password storage</div><div class=\"value text\">&#9888; Plain text</div></div>";
 
     private final UserStore users;
     private final BuildProperties build;
@@ -48,6 +49,11 @@ public class PortalController {
     @GetMapping("/version")
     public Map<String, String> version() {
         return Map.of("version", build.getVersion());
+    }
+
+    @GetMapping("/register")
+    public ModelAndView registerPage() {
+        return new ModelAndView("forward:/register.html");
     }
 
     @PostMapping("/register")
@@ -91,7 +97,7 @@ public class PortalController {
                 .append("<td><div class=\"user\">").append(avatar(u.username())).append(name)
                 .append(u.admin() ? " <span class=\"role\">ADMIN</span>" : "").append("</div></td>")
                 .append("<td class=\"").append(PASSWORD_CLASS).append("\">").append(HtmlUtils.htmlEscape(u.password())).append("</td>")
-                .append("<td class=\"muted\">").append(WHEN.format(u.createdAt().toLocalDateTime())).append("</td></tr>");
+                .append("<td class=\"when\">").append(WHEN.format(u.createdAt().toLocalDateTime())).append("</td></tr>");
         }
         if (all.isEmpty()) {
             rows.append("<tr><td colspan=\"4\" class=\"empty\">No users yet.</td></tr>");
@@ -101,20 +107,28 @@ public class PortalController {
 
         String body = """
                 <div class="page-head">
-                  <h2>Registered users</h2><span class="spacer"></span>
-                  <form method="post" action="/logout"><button class="secondary">Sign out</button></form>
+                  <h1>Users</h1>
+                  <p>Everyone who has registered.</p>
                 </div>
                 <div class="stats">
                   <div class="stat"><div class="label">Total users</div><div class="value">%d</div></div>
-                  <div class="stat"><div class="label">Newest signup</div><div class="value small">%s</div></div>
+                  <div class="stat"><div class="label">Newest signup</div><div class="value text">%s</div></div>
                   %s
                 </div>
-                <div class="card table-card"><div class="table-wrap"><table>
+                <div class="panel"><div class="table-wrap"><table>
                   <thead><tr><th>ID</th><th>User</th><th>Password %s</th><th>Created</th></tr></thead>
                   <tbody>%s</tbody>
                 </table></div></div>
                 """.formatted(all.size(), newest, PASSWORD_STAT, PASSWORD_BADGE, rows);
-        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(layout("Admin dashboard", body));
+        String html = """
+                %s<body>
+                <header class="topbar"><div class="inner">
+                  <div class="brand"><span class="mark" aria-hidden="true">UP</span>User Portal</div>
+                  <span class="pill version">v%s</span><span class="spacer"></span>
+                  <form method="post" action="/logout"><button class="ghost">Sign out</button></form>
+                </div></header>
+                <main class="page">%s</main></body></html>""".formatted(head("Users"), build.getVersion(), body);
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(html);
     }
 
     private static String avatar(String username) {
@@ -123,22 +137,20 @@ public class PortalController {
         return "<span class=\"avatar\" style=\"background:" + colour + "\" aria-hidden=\"true\">" + initials + "</span>";
     }
 
-    private String layout(String title, String body) {
+    private static String head(String title) {
         return """
                 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>%s &middot; User Portal</title><link rel="stylesheet" href="/style.css"></head><body>
-                <header class="topbar"><div class="inner">
-                  <div class="logo" aria-hidden="true">UP</div><h1>User Portal</h1><span class="spacer"></span>
-                  <span class="badge version">v%s</span>
-                </div></header>
-                <main>%s</main></body></html>""".formatted(title, build.getVersion(), body);
+                <title>%s &middot; User Portal</title><link rel="stylesheet" href="/style.css"></head>""".formatted(title);
     }
 
-    private ResponseEntity<String> page(HttpStatus status, String message) {
-        String body = """
-                <div class="center"><div class="card"><p class="msg">%s</p>
-                <a class="button" href="/">Back</a></div></div>""".formatted(message);
-        return ResponseEntity.status(status).contentType(MediaType.TEXT_HTML).body(layout("User Portal", body));
+    /** Small message page: the no-JavaScript fallback. The sign-in and register pages read its .msg text. */
+    private static ResponseEntity<String> page(HttpStatus status, String message) {
+        String html = """
+                %s<body><div class="message"><div class="box">
+                <div class="brand"><span class="mark" aria-hidden="true">UP</span>User Portal</div>
+                <p class="msg">%s</p><a class="button" href="/">Back to sign in</a>
+                </div></div></body></html>""".formatted(head("User Portal"), message);
+        return ResponseEntity.status(status).contentType(MediaType.TEXT_HTML).body(html);
     }
 }

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -48,6 +49,11 @@ class PortalApplicationTests {
         String expected = System.getProperty("projectVersion");
         assertThat(expected).as("surefire passes the pom version").isNotBlank();
         mvc.perform(get("/version")).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(expected));
+    }
+
+    @Test
+    void registerHasItsOwnPage() throws Exception {
+        mvc.perform(get("/register")).andExpect(status().isOk()).andExpect(forwardedUrl("/register.html"));
     }
 
     @Test
