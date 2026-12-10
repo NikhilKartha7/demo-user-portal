@@ -1,0 +1,65 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # create the GitHub release
+  packages: write   # push to ghcr.io
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Tag must be vMAJOR.MINOR.PATCH and equal the pom version
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag '$TAG' is not vMAJOR.MINOR.PATCH"; exit 1; }
+          VERSION="$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)"
+          [ "v$VERSION" = "$TAG" ] || { echo "Tag $TAG does not match pom version $VERSION"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # image names must be lowercase
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:$TAG" >> "$GITHUB_ENV"
+          echo "SOURCE_URL=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Refuse to overwrite a published version
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "$IMAGE already exists. Release a new version instead."; exit 1
+          fi
+
+      - name: Test and package
+        run: mvn -B verify
+
+      - name: Build image
+        run: docker build --build-arg SOURCE_URL="$SOURCE_URL" -t "$IMAGE" .
+
+      - name: Smoke test the image
+        run: bash scripts/smoke-test.sh "$IMAGE" "$VERSION" "$SOURCE_URL"
+
+      - name: Container log on failure
+        if: failure()
+        run: cat smoke-container.log || true
+
+      # Only the version tag is pushed, never `latest`.
+      - name: Push image
+        run: docker push "$IMAGE"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
+            --notes "demo-user-portal $GITHUB_REF_NAME. Image: \`$IMAGE\`"

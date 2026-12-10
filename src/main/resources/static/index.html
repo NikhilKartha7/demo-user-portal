@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>demo-user-portal</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<h1>demo-user-portal</h1>
+<p class="warn">Demo app for VM Patcher. Deliberately insecure: use made-up names and passwords only.</p>
+
+<section>
+    <h2>Register</h2>
+    <form method="post" action="/register">
+        <label for="reg-user">Username</label>
+        <input id="reg-user" name="username" required maxlength="50" autocomplete="off">
+        <label for="reg-pass">Password</label>
+        <input id="reg-pass" name="password" type="password" required maxlength="50" autocomplete="new-password">
+        <button>Register</button>
+    </form>
+</section>
+
+<section>
+    <h2>Sign in</h2>
+    <form method="post" action="/login">
+        <label for="login-user">Username</label>
+        <input id="login-user" name="username" required maxlength="50">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" name="password" type="password" required maxlength="50" autocomplete="current-password">
+        <button>Sign in</button>
+    </form>
+    <p>The admin is taken to the <a href="/admin">admin dashboard</a>.</p>
+</section>
+</body>
+</html>
