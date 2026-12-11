@@ -87,14 +87,14 @@ class PortalApplicationTests {
         mvc.perform(get("/admin")).andExpect(status().isNotFound());
     }
 
-    /** v1.0.0 is deliberately vulnerable: the password fields show what is typed. v1.1.0 flips this to masked. */
+    /** The fix in v1.0.0.1: password fields are masked again (v1.0.0 showed what was typed). */
     @Test
-    void v1_0_0_passwordFieldsAreNotMasked() throws Exception {
+    void passwordFieldsAreMasked() throws Exception {
         for (String page : new String[] {"/index.html", "/register.html"}) {
             mvc.perform(get(page))
                     .andExpect(status().isOk())
-                    .andExpect(content().string(Matchers.containsString("name=\"password\" type=\"text\"")))
-                    .andExpect(content().string(Matchers.not(Matchers.containsString("type=\"password\""))));
+                    .andExpect(content().string(Matchers.containsString("name=\"password\" type=\"password\"")))
+                    .andExpect(content().string(Matchers.not(Matchers.containsString("name=\"password\" type=\"text\""))));
         }
     }
 

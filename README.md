@@ -55,5 +55,5 @@ java -jar target/app.jar --spring.datasource.url=jdbc:h2:file:./data/portal
 
 ## Releases
 
-Tags are `vMAJOR.MINOR.PATCH` and must equal the version in `pom.xml`. Each release publishes
+Tags are `vX.Y.Z` or `vX.Y.Z.N` (e.g. `v1.0.0.1`) and must equal the version in `pom.xml`. Each release publishes
 `ghcr.io/nikhilkartha7/demo-user-portal:<tag>` (version tags only, never `latest`).
